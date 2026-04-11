@@ -37,7 +37,7 @@ jobs:
           api_key: ${{ secrets.NEXUS_TOKEN }}
           file_group_id: 1439770
           filename: pumpkin_carving.zip
-          version: ${{ env.APP_VERSION }}
+          version: ${{ env.VERSION }}
           display_name: "Pumpkin Carving"
 
       - name: Upload mod to release
