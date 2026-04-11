@@ -1,0 +1,48 @@
+name: Upload To Nexus
+
+on:
+  push:
+    tags:
+      - '*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  Upload:
+    runs-on: ubuntu-latest
+    environment: NEXUS_UPLOAD
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Extract version from manifest.json
+        run: |
+          VERSION=$(jq .version manifest.json -r)
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Zip mod
+        run: zip -r pumpkin_carving.zip ./*
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: pumpkin_carving.zip
+
+      - name: Upload to Nexus
+        uses: Nexus-Mods/upload-action@v1.0.0-beta.3
+        with:
+          api_key: ${{ secrets.NEXUS_TOKEN }}
+          file_group_id: 1439770
+          filename: pumpkin_carving.zip
+          version: ${{ env.APP_VERSION }}
+          display_name: "Pumpkin Carving"
+
+      - name: Upload mod to release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release upload ${{ github.ref_name }} pumpkin_carving.zip
