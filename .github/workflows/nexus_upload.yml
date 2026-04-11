@@ -19,23 +19,19 @@ jobs:
           submodules: true
 
       - name: Extract version from manifest.json
-        uses: sergeysova/jq-action@v2
-        id: version
-        with:
-          cmd: 'jq .version manifest.json -r'
+        run: |
+          VERSION=$(jq .version manifest.json -r)
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
 
       - name: Zip Mod
-        uses: vimtor/action-zip@v1.3
-        with:
-          files: ./*
-          dest: pumpkin_carving.zip
+        run: zip -r pumpkin_carving.zip ./*
 
       - uses: actions/upload-artifact@v7
         with:
           path: pumpkin_carving.zip
 
       - name: Show My version
-        run: 'echo "Version: ${{ steps.version.outputs.value }}" && jq -h'
+        run: 'echo "Version: ${{ env.VERSION }}"'
 
 #      - name: Upload to Nexus
 #        uses: Nexus-Mods/upload-action@v1.0.0-beta.3
