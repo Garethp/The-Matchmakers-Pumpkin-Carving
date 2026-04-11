@@ -1,12 +1,10 @@
 name: Upload To Nexus
 
-#on:
-#  push:
-#    tags:
-#      - '*'
-#  workflow_dispatch:
-
-on: [push]
+on:
+  push:
+    tags:
+      - '*'
+  workflow_dispatch:
 
 jobs:
   nexus_upload:
@@ -23,22 +21,18 @@ jobs:
           VERSION=$(jq .version manifest.json -r)
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
-      - name: Zip Mod
+      - name: Zip mod
         run: zip -r pumpkin_carving.zip ./*
 
       - uses: actions/upload-artifact@v7
         with:
           path: pumpkin_carving.zip
 
-      - name: Show My version
-        run: 'echo "Version: ${{ env.VERSION }}"'
-
-#      - name: Upload to Nexus
-#        uses: Nexus-Mods/upload-action@v1.0.0-beta.3
-#        with:
-#          api_key: ${{ secrets.NEXUS_TOKEN }}
-#          file_group_id: 1439770
-#          filename: pumpkin_carving.zip
-#          version: ${{ env.APP_VERSION }}
-#          display_name: "Mods Of Mistria Installer"
-#          description: "If you're on Windows, you should probably use this release"
+      - name: Upload to Nexus
+        uses: Nexus-Mods/upload-action@v1.0.0-beta.3
+        with:
+          api_key: ${{ secrets.NEXUS_TOKEN }}
+          file_group_id: 1439770
+          filename: pumpkin_carving.zip
+          version: ${{ env.APP_VERSION }}
+          display_name: "Pumpkin Carving"
