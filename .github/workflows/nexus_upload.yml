@@ -1,0 +1,48 @@
+name: Upload To Nexus
+
+#on:
+#  push:
+#    tags:
+#      - '*'
+#  workflow_dispatch:
+
+on: [push]
+
+jobs:
+  nexus_upload:
+    runs-on: ubuntu-latest
+    environment: NEXUS_UPLOAD
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Extract version from manifest.json
+        uses: sergeysova/jq-action@v2
+        id: version
+        with:
+          cmd: 'jq .version manifest.json -r'
+
+      - name: Zip Mod
+        uses: vimtor/action-zip@v1.3
+        with:
+          files: ./*
+          dest: pumpkin_carving.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: pumpkin_carving.zip
+
+      - name: Show My version
+        run: 'echo "Version: ${{ steps.version.outputs.value }}" && jq -h'
+
+#      - name: Upload to Nexus
+#        uses: Nexus-Mods/upload-action@v1.0.0-beta.3
+#        with:
+#          api_key: ${{ secrets.NEXUS_TOKEN }}
+#          file_group_id: 1439770
+#          filename: pumpkin_carving.zip
+#          version: ${{ env.APP_VERSION }}
+#          display_name: "Mods Of Mistria Installer"
+#          description: "If you're on Windows, you should probably use this release"
